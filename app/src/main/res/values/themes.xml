@@ -1,0 +1,18 @@
+<resources>
+    <!-- Tema principal de la app -->
+    <style name="Theme.GreenRoots" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <!-- Color principal de la app -->
+        <item name="colorPrimary">#006400</item>
+        <item name="colorPrimaryVariant">#004d00</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+
+        <!-- Color de la barra de estado -->
+        <item name="android:statusBarColor">#006400</item>
+        <item name="colorPrimaryDark">#006400</item>
+
+        <!-- Color de acento (opcional) -->
+        <item name="colorSecondary">#006400</item>
+        <item name="colorSecondaryVariant">#004d00</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+    </style>
+</resources>

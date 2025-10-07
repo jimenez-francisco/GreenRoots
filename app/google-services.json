@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "7250441952",
+    "project_id": "greenroot-6dbfe",
+    "storage_bucket": "greenroot-6dbfe.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:7250441952:android:518d7d958b2f15c1818285",
+        "android_client_info": {
+          "package_name": "com.example.greenroots"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDcx42VDMlOJBjpJtJmU4PZPsu35X8SnCc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
