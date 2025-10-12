@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp"
+    android:background="@color/white">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- Título principal -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="📄 Nuevo Reporte"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:layout_gravity="center_horizontal"
+            android:paddingBottom="16dp"
+            android:textColor="@color/black"/>
+
+        <!-- Campo de título/asunto -->
+        <EditText
+            android:id="@+id/etTituloReporte"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:hint="Asunto o tipo de reporte..."
+            android:padding="12dp"
+            android:background="@drawable/rounded_green_background"
+            android:textColor="@android:color/white"
+            android:textSize="16sp"
+            android:layout_marginBottom="12dp"
+            android:inputType="text"
+            android:digits="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZáéíóúÁÉÍÓÚüÜ .,!?"/>
+
+        <!-- Cuadro de contenido del reporte -->
+        <EditText
+            android:id="@+id/etReporte"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:hint="Escribe tu reporte aquí..."
+            android:gravity="top|start"
+            android:background="@drawable/rounded_green_background"
+            android:padding="12dp"
+            android:textColor="@android:color/white"
+            android:textSize="16sp"
+            android:layout_marginBottom="16dp"
+            android:inputType="textMultiLine"
+            android:digits="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZáéíóúÁÉÍÓÚüÜ .,!?"/>
+
+
+        <!-- Botón guardar -->
+        <Button
+            android:id="@+id/btnGuardarReporte"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:text="💾 Guardar Reporte"
+            android:textSize="18sp"
+            android:backgroundTint="@color/verde"
+            android:textColor="@android:color/white"
+            android:layout_marginBottom="16dp"/>
+    </LinearLayout>
+</ScrollView>

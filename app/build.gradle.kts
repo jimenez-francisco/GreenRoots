@@ -40,11 +40,22 @@ dependencies {
     implementation("com.google.android.material:material:1.9.0")
     implementation("androidx.activity:activity-ktx:1.7.2")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
+    implementation("androidx.cardview:cardview:1.0.0")
+
+    // Glide (solo una versión, con soporte para Java)
+    implementation("com.github.bumptech.glide:glide:4.16.0")
+    annotationProcessor("com.github.bumptech.glide:compiler:4.16.0")
+
+    // Glide para Java
+    implementation ("com.github.bumptech.glide:glide:4.16.0")
 
     // Firebase
     implementation(platform("com.google.firebase:firebase-bom:32.2.2"))
     implementation("com.google.firebase:firebase-auth-ktx")
     implementation("com.google.firebase:firebase-firestore-ktx")
+    implementation("com.google.firebase:firebase-storage-ktx")
+    implementation("androidx.recyclerview:recyclerview:1.3.1")
+
 
     // Mapas libres sin API Key
     implementation("org.osmdroid:osmdroid-android:6.1.13")
@@ -59,6 +70,10 @@ dependencies {
 
 // Para obtener la ubicación en tiempo real si quieres
     implementation("com.google.android.gms:play-services-location:21.0.1")
+
+
+
+
 
 
 }

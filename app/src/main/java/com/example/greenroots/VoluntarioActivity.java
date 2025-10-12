@@ -1,31 +1,40 @@
 package com.example.greenroots;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
 import android.Manifest;
-import android.animation.ValueAnimator;
+import android.app.Activity;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
+import android.animation.ValueAnimator;
 
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
-
+import com.bumptech.glide.Glide;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.firebase.Timestamp;
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 
+import org.osmdroid.api.IMapController;
 import org.osmdroid.config.Configuration;
 import org.osmdroid.util.GeoPoint;
 import org.osmdroid.views.MapView;
 import org.osmdroid.views.overlay.Marker;
-import org.osmdroid.api.IMapController;
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider;
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay;
 
@@ -35,22 +44,24 @@ import java.util.Map;
 
 public class VoluntarioActivity extends AppCompatActivity {
 
-    private TextInputEditText edtNombre, edtEmail, edtTelefono, edtEdad, edtDisponibilidad, edtExperiencia, edtDias;
+    private TextView txtBienvenida;
+    private TextInputEditText edtNombre, edtEmail, edtTelefono, edtEdad, edtDisponibilidad, edtExperiencia;
     private CheckBox chkTerminos;
-    private Button btnUnirme, btnAdjuntarFoto, btnCrearAlerta;
+    private Button btnUnirme, btnCrearAlerta;
     private MapView mapView;
     private MyLocationNewOverlay myLocationOverlay;
     private LinearLayout layoutPreferencias;
+    private ImageView imgPerfil;
+    private Button btnCerrarSesion;
 
-    private Uri imagenAdjunta = null;
+    // NUEVO: contenedor de eventos
+    private LinearLayout layoutEventos;
+
     private static final int REQUEST_PERMISSIONS_REQUEST_CODE = 1;
-    private static final int REQUEST_IMAGE_PICK = 100;
+    private static final int PICK_IMAGE_REQUEST = 100;
 
-    private Button btnSuscribirseBoletin;
-    private TextInputEditText edtBoletinEmail;
-
-
-    private String userEmail;
+    private String userId;
+    private FirebaseFirestore db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -61,54 +72,105 @@ public class VoluntarioActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_voluntario);
 
-        userEmail = getIntent().getStringExtra("userEmail");
+        db = FirebaseFirestore.getInstance();
 
+        if (FirebaseAuth.getInstance().getCurrentUser() != null) {
+            userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
+        } else {
+            Toast.makeText(this, "Usuario no autenticado", Toast.LENGTH_LONG).show();
+            finish();
+        }
+
+        txtBienvenida = findViewById(R.id.txtBienvenida);
         edtNombre = findViewById(R.id.edtNombre);
         edtEmail = findViewById(R.id.edtEmail);
         edtTelefono = findViewById(R.id.edtTelefono);
         edtEdad = findViewById(R.id.edtEdad);
         edtDisponibilidad = findViewById(R.id.edtDisponibilidad);
         edtExperiencia = findViewById(R.id.edtExperiencia);
-        edtDias = findViewById(R.id.edtDias);
         chkTerminos = findViewById(R.id.chkTerminos);
         btnUnirme = findViewById(R.id.btnUnirme);
-        btnAdjuntarFoto = findViewById(R.id.btnAdjuntarFoto);
         btnCrearAlerta = findViewById(R.id.btnCrearAlerta);
         layoutPreferencias = findViewById(R.id.layoutPreferencias);
         mapView = findViewById(R.id.mapView);
+        imgPerfil = findViewById(R.id.imgPerfil);
+        btnCerrarSesion = findViewById(R.id.btnCerrarSesion);
 
+        // NUEVO: inicializar contenedor de eventos
+        layoutEventos = findViewById(R.id.layoutEventos);
+        cargarEventosProximos();
 
-        // =========================
-        // SELECTOR DE FECHA Y HORA
-        // =========================
+        // Centrar el checkbox de términos
+        LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) chkTerminos.getLayoutParams();
+        params.gravity = Gravity.CENTER_HORIZONTAL;
+        chkTerminos.setLayoutParams(params);
+
+        cargarDatosUsuario();
+
+        // CLICK EN IMAGEN DE PERFIL PARA SELECCIONAR FOTO
+        imgPerfil.setOnClickListener(v -> seleccionarImagen());
+
+        btnCerrarSesion.setOnClickListener(v -> cerrarSesion());
+
         edtDisponibilidad.setFocusable(false);
         edtDisponibilidad.setClickable(true);
-        edtDisponibilidad.setOnClickListener(v -> {
-            Calendar calendar = Calendar.getInstance();
-            int year = calendar.get(Calendar.YEAR);
-            int month = calendar.get(Calendar.MONTH);
-            int day = calendar.get(Calendar.DAY_OF_MONTH);
+        edtDisponibilidad.setOnClickListener(v -> seleccionarFechaHora());
 
-            DatePickerDialog datePicker = new DatePickerDialog(this, (view, y, m, d) -> {
-                int hour = calendar.get(Calendar.HOUR_OF_DAY);
-                int minute = calendar.get(Calendar.MINUTE);
-                TimePickerDialog timePicker = new TimePickerDialog(this, (tpView, h, min) -> {
-                    edtDisponibilidad.setText(String.format("%02d/%02d/%04d %02d:%02d", d, m+1, y, h, min));
-                }, hour, minute, true);
-                timePicker.show();
-            }, year, month, day);
-            datePicker.show();
+        configurarMapa();
+
+        btnUnirme.setOnClickListener(v -> {
+            if (validarFormulario()) {
+                guardarVoluntario();
+            }
         });
 
-        // =========================
-        // CONFIGURAR MAPA
-        // =========================
+        btnCrearAlerta.setOnClickListener(v -> mostrarDialogoAlerta());
+    }
+
+    private void cargarDatosUsuario() {
+        if (userId != null && !userId.isEmpty()) {
+            db.collection("usuarios").document(userId).get()
+                    .addOnSuccessListener(documentSnapshot -> {
+                        if (documentSnapshot.exists()) {
+                            String nombre = documentSnapshot.getString("nombre");
+                            if (nombre != null) txtBienvenida.setText("Bienvenido, " + nombre + " 👋");
+                        }
+                    });
+        }
+    }
+
+    private void cerrarSesion() {
+        Toast.makeText(this, "Sesión cerrada", Toast.LENGTH_SHORT).show();
+        FirebaseAuth.getInstance().signOut();
+        Intent intent = new Intent(this, LoginActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
+        finish();
+    }
+
+    private void seleccionarFechaHora() {
+        Calendar calendar = Calendar.getInstance();
+        int year = calendar.get(Calendar.YEAR);
+        int month = calendar.get(Calendar.MONTH);
+        int day = calendar.get(Calendar.DAY_OF_MONTH);
+
+        DatePickerDialog datePicker = new DatePickerDialog(this, (view, y, m, d) -> {
+            int hour = calendar.get(Calendar.HOUR_OF_DAY);
+            int minute = calendar.get(Calendar.MINUTE);
+            TimePickerDialog timePicker = new TimePickerDialog(this, (tpView, h, min) -> {
+                edtDisponibilidad.setText(String.format("%02d/%02d/%04d %02d:%02d", d, m + 1, y, h, min));
+            }, hour, minute, true);
+            timePicker.show();
+        }, year, month, day);
+        datePicker.show();
+    }
+
+    private void configurarMapa() {
         mapView.setMultiTouchControls(true);
         IMapController mapController = mapView.getController();
         GeoPoint startPoint = new GeoPoint(25.6615, -100.3090);
-        mapController.setZoom(12.0);
-        mapController.animateTo(startPoint);
         mapController.setZoom(14.5);
+        mapController.animateTo(startPoint);
 
         requestPermissionsIfNecessary(new String[]{
                 Manifest.permission.ACCESS_FINE_LOCATION,
@@ -120,9 +182,6 @@ public class VoluntarioActivity extends AppCompatActivity {
         myLocationOverlay.enableFollowLocation();
         mapView.getOverlays().add(myLocationOverlay);
 
-        // =========================
-        // PUNTOS VERDES FIJOS
-        // =========================
         GeoPoint[] areasVerdes = {
                 new GeoPoint(25.6751, -100.3180),
                 new GeoPoint(25.6400, -100.3000),
@@ -148,34 +207,28 @@ public class VoluntarioActivity extends AppCompatActivity {
             animator.addUpdateListener(animation -> marker.setAlpha((float) animation.getAnimatedValue()));
             animator.start();
         }
-
-        // =========================
-        // BOTÓN ADJUNTAR FOTO
-        // =========================
-        btnAdjuntarFoto.setOnClickListener(v -> {
-            Intent intent = new Intent(Intent.ACTION_PICK);
-            intent.setType("image/*");
-            startActivityForResult(intent, REQUEST_IMAGE_PICK);
-        });
-
-        // =========================
-        // BOTÓN UNIRSE
-        // =========================
-        btnUnirme.setOnClickListener(v -> {
-            if (validarFormulario()) {
-                guardarVoluntario();
-            }
-        });
-
-        // =========================
-        // BOTÓN CREAR ALERTA
-        // =========================
-        btnCrearAlerta.setOnClickListener(v -> mostrarDialogoAlerta());
     }
 
-    // =========================
-    // GUARDAR VOLUNTARIO
-    // =========================
+    // =============================================
+    // SELECCIÓN DE FOTO DE PERFIL LOCAL
+    // =============================================
+    private void seleccionarImagen() {
+        Intent intent = new Intent();
+        intent.setType("image/*");
+        intent.setAction(Intent.ACTION_GET_CONTENT);
+        startActivityForResult(Intent.createChooser(intent, "Selecciona una imagen"), PICK_IMAGE_REQUEST);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == PICK_IMAGE_REQUEST && resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+            Uri imagenUri = data.getData();
+            imgPerfil.setImageURI(imagenUri); // Solo muestra la imagen local
+        }
+    }
+
     private void guardarVoluntario() {
         String nombre = edtNombre.getText().toString().trim();
         String email = edtEmail.getText().toString().trim();
@@ -183,7 +236,6 @@ public class VoluntarioActivity extends AppCompatActivity {
         String edad = edtEdad.getText().toString().trim();
         String disponibilidad = edtDisponibilidad.getText().toString().trim();
         String experiencia = edtExperiencia.getText().toString().trim();
-        String dias = edtDias.getText().toString().trim();
 
         StringBuilder preferencias = new StringBuilder();
         for (int i = 0; i < layoutPreferencias.getChildCount(); i++) {
@@ -204,20 +256,15 @@ public class VoluntarioActivity extends AppCompatActivity {
         voluntario.put("edad", edad);
         voluntario.put("disponibilidad", disponibilidad);
         voluntario.put("experiencia", experiencia);
-        voluntario.put("dias", dias);
         voluntario.put("preferencias", preferencias.toString());
 
-        FirebaseFirestore db = FirebaseFirestore.getInstance();
-        db.collection("voluntarios")
-                .add(voluntario)
-                .addOnSuccessListener(documentReference ->
-                        Toast.makeText(this, "✅ Voluntariado Correctamente", Toast.LENGTH_SHORT).show()
-                )
-                .addOnFailureListener(e ->
-                        Toast.makeText(this, "❌ Error al guardar: " + e.getMessage(), Toast.LENGTH_LONG).show()
-                );
-
-        limpiarFormulario();
+        db.collection("voluntarios").document(email)
+                .set(voluntario)
+                .addOnSuccessListener(v -> {
+                    Toast.makeText(this, "✅ Voluntario guardado correctamente", Toast.LENGTH_SHORT).show();
+                    limpiarFormulario();
+                })
+                .addOnFailureListener(e -> Toast.makeText(this, "❌ Error al guardar voluntario: " + e.getMessage(), Toast.LENGTH_LONG).show());
     }
 
     private void limpiarFormulario() {
@@ -227,9 +274,7 @@ public class VoluntarioActivity extends AppCompatActivity {
         edtEdad.setText("");
         edtDisponibilidad.setText("");
         edtExperiencia.setText("");
-        edtDias.setText("");
         chkTerminos.setChecked(false);
-        imagenAdjunta = null;
         for (int i = 0; i < layoutPreferencias.getChildCount(); i++) {
             View child = layoutPreferencias.getChildAt(i);
             if (child instanceof CheckBox) ((CheckBox) child).setChecked(false);
@@ -237,9 +282,42 @@ public class VoluntarioActivity extends AppCompatActivity {
         edtNombre.requestFocus();
     }
 
-    // =========================
-    // CREAR ALERTA CON OPCIÓN ANÓNIMA
-    // =========================
+    private boolean validarFormulario() {
+        String nombre = edtNombre.getText().toString().trim();
+        String email = edtEmail.getText().toString().trim();
+        String telefono = edtTelefono.getText().toString().trim();
+        String edadStr = edtEdad.getText().toString().trim();
+        String disponibilidad = edtDisponibilidad.getText().toString().trim();
+
+        if (nombre.isEmpty()) { edtNombre.setError("Ingresa tu nombre"); return false; }
+        if (email.isEmpty()) { edtEmail.setError("Ingresa tu correo"); return false; }
+        else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) { edtEmail.setError("Correo inválido"); return false; }
+        if (telefono.isEmpty()) { edtTelefono.setError("Ingresa tu teléfono"); return false; }
+        else if (!telefono.matches("\\d{10}")) { edtTelefono.setError("Teléfono inválido (10 dígitos)"); return false; }
+        if (edadStr.isEmpty()) { edtEdad.setError("Ingresa tu edad"); return false; }
+        else if (Integer.parseInt(edadStr) < 18) { edtEdad.setError("Debes ser mayor de 18 años"); return false; }
+        if (disponibilidad.isEmpty()) { edtDisponibilidad.setError("Indica tu disponibilidad"); return false; }
+        if (!chkTerminos.isChecked()) { Toast.makeText(this, "Debes aceptar los términos y condiciones", Toast.LENGTH_SHORT).show(); return false; }
+        return true;
+    }
+
+    @Override
+    protected void onResume() { super.onResume(); mapView.onResume(); }
+    @Override
+    protected void onPause() { super.onPause(); mapView.onPause(); }
+
+    private void requestPermissionsIfNecessary(String[] permissions) {
+        for (String permission : permissions) {
+            if (ContextCompat.checkSelfPermission(this, permission) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this, permissions, REQUEST_PERMISSIONS_REQUEST_CODE);
+                break;
+            }
+        }
+    }
+
+    // =============================================
+    // ALERTAS
+    // =============================================
     private void mostrarDialogoAlerta() {
         androidx.appcompat.app.AlertDialog.Builder builder = new androidx.appcompat.app.AlertDialog.Builder(this);
         builder.setTitle("Nueva Alerta");
@@ -257,111 +335,113 @@ public class VoluntarioActivity extends AppCompatActivity {
         edtDescripcion.setHint("Descripción");
         layout.addView(edtDescripcion);
 
-        // 🔹 Checkbox anonimato
-        CheckBox chkAnonimo = new CheckBox(this);
-        chkAnonimo.setText("Enviar de forma anónima");
-        layout.addView(chkAnonimo);
-
         builder.setView(layout);
-
         builder.setPositiveButton("Enviar", (dialog, which) -> {
             String tipo = edtTipo.getText().toString().trim();
             String descripcion = edtDescripcion.getText().toString().trim();
-            boolean esAnonimo = chkAnonimo.isChecked();
-            enviarAlerta(tipo, descripcion, esAnonimo);
+
+            if(!tipo.matches("[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+")) {
+                Toast.makeText(this, "Tipo de alerta solo puede contener letras", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if(!descripcion.matches("[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+")) {
+                Toast.makeText(this, "Descripción solo puede contener letras", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            enviarAlerta(tipo, descripcion);
             dialog.dismiss();
         });
-
         builder.setNegativeButton("Cancelar", (dialog, which) -> dialog.dismiss());
         builder.show();
     }
 
-    private void enviarAlerta(String tipo, String descripcion, boolean esAnonimo) {
+    private void enviarAlerta(String tipo, String descripcion) {
         if(tipo.isEmpty() || descripcion.isEmpty()) {
             Toast.makeText(this, "Debes completar todos los campos", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        FirebaseFirestore db = FirebaseFirestore.getInstance();
-        Map<String, Object> alerta = new HashMap<>();
-        alerta.put("tipo", tipo);
-        alerta.put("descripcion", descripcion);
-        alerta.put("fecha", com.google.firebase.Timestamp.now());
+        // Obtener nombre del voluntario antes de enviar
+        db.collection("usuarios").document(userId).get()
+                .addOnSuccessListener(documentSnapshot -> {
+                    String nombreVoluntario = "Desconocido";
+                    if(documentSnapshot.exists()) {
+                        String nombre = documentSnapshot.getString("nombre");
+                        if(nombre != null && !nombre.isEmpty()) {
+                            nombreVoluntario = nombre;
+                        }
+                    }
 
-        if (esAnonimo || userEmail == null || userEmail.isEmpty()) {
-            alerta.put("voluntario", "Anónimo");
-        } else {
-            alerta.put("voluntario", userEmail);
-        }
+                    Map<String, Object> alerta = new HashMap<>();
+                    alerta.put("tipo", tipo);
+                    alerta.put("descripcion", descripcion);
+                    alerta.put("fecha", Timestamp.now());
+                    alerta.put("voluntario", nombreVoluntario); // Guardamos nombre en lugar de UID
 
-        db.collection("alertas")
-                .add(alerta)
-                .addOnSuccessListener(documentReference ->
-                        Toast.makeText(this, "Alerta enviada correctamente ✅", Toast.LENGTH_SHORT).show()
-                )
-                .addOnFailureListener(e ->
-                        Toast.makeText(this, "Error al enviar alerta: " + e.getMessage(), Toast.LENGTH_LONG).show()
-                );
+                    db.collection("alertas")
+                            .add(alerta)
+                            .addOnSuccessListener(doc -> Toast.makeText(this, "Alerta enviada correctamente ✅", Toast.LENGTH_SHORT).show())
+                            .addOnFailureListener(e -> Toast.makeText(this, "Error al enviar alerta: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                })
+                .addOnFailureListener(e -> Toast.makeText(this, "Error al obtener nombre del usuario: " + e.getMessage(), Toast.LENGTH_LONG).show());
     }
 
-    // =========================
-    // VALIDACIONES
-    // =========================
-    private boolean validarFormulario() {
-        String nombre = edtNombre.getText().toString().trim();
-        String email = edtEmail.getText().toString().trim();
-        String telefono = edtTelefono.getText().toString().trim();
-        String edadStr = edtEdad.getText().toString().trim();
-        String disponibilidad = edtDisponibilidad.getText().toString().trim();
+    // =============================================
+// NUEVO: CARGAR PRÓXIMOS EVENTOS
+// =============================================
+    private void cargarEventosProximos() {
+        db.collection("eventos")
+                .orderBy("fecha")
+                .addSnapshotListener((value, error) -> {
+                    if (error != null) return;
 
-        if (nombre.isEmpty()) { edtNombre.setError("Ingresa tu nombre"); return false; }
-        if (email.isEmpty()) { edtEmail.setError("Ingresa tu correo"); return false; }
-        else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            edtEmail.setError("Correo inválido"); return false;
-        }
-        if (telefono.isEmpty()) { edtTelefono.setError("Ingresa tu teléfono"); return false; }
-        else if (!telefono.matches("\\d{10}")) { edtTelefono.setError("Teléfono inválido (10 dígitos)"); return false; }
-        if (edadStr.isEmpty()) { edtEdad.setError("Ingresa tu edad"); return false; }
-        else {
-            int edad = Integer.parseInt(edadStr);
-            if (edad < 18) { edtEdad.setError("Debes ser mayor de 18 años"); return false; }
-        }
-        if (disponibilidad.isEmpty()) { edtDisponibilidad.setError("Indica tu disponibilidad"); return false; }
-        if (!chkTerminos.isChecked()) {
-            Toast.makeText(this, "Debes aceptar los términos y condiciones", Toast.LENGTH_SHORT).show();
-            return false;
-        }
-        return true;
+                    layoutEventos.removeAllViews(); // Limpiar antes de agregar
+
+                    if (value != null) {
+                        for (QueryDocumentSnapshot doc : value) {
+                            String titulo = doc.getString("titulo");
+                            String descripcion = doc.getString("descripcion");
+
+                            if (titulo != null && descripcion != null) {
+                                // Contenedor para evento individual
+                                LinearLayout eventoLayout = new LinearLayout(this);
+                                eventoLayout.setOrientation(LinearLayout.VERTICAL);
+                                LinearLayout.LayoutParams layoutParamsEvento = new LinearLayout.LayoutParams(
+                                        LinearLayout.LayoutParams.MATCH_PARENT,
+                                        LinearLayout.LayoutParams.WRAP_CONTENT
+                                );
+                                int margin = (int) (12 * getResources().getDisplayMetrics().density);
+                                layoutParamsEvento.setMargins(0, margin, 0, margin);
+                                eventoLayout.setLayoutParams(layoutParamsEvento);
+                                eventoLayout.setPadding(margin, margin, margin, margin);
+                                eventoLayout.setBackgroundResource(R.drawable.bg_evento); // Opcional: fondo con borde o color
+
+                                // Título del evento
+                                TextView tvTitulo = new TextView(this);
+                                tvTitulo.setText("📢 " + titulo);
+                                tvTitulo.setTextSize(17f);
+                                tvTitulo.setTextColor(getResources().getColor(R.color.verde_oscuro, null));
+                                tvTitulo.setTypeface(null, android.graphics.Typeface.BOLD);
+                                tvTitulo.setPadding(0, 0, 0, 4);
+
+                                // Descripción del evento
+                                TextView tvDescripcion = new TextView(this);
+                                tvDescripcion.setText(descripcion);
+                                tvDescripcion.setTextSize(15f);
+                                tvDescripcion.setTextColor(getResources().getColor(android.R.color.black, null));
+
+                                // Agregar título y descripción al contenedor
+                                eventoLayout.addView(tvTitulo);
+                                eventoLayout.addView(tvDescripcion);
+
+                                // Agregar contenedor al layout principal
+                                layoutEventos.addView(eventoLayout);
+                            }
+                        }
+                    }
+                });
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQUEST_IMAGE_PICK && resultCode == RESULT_OK && data != null) {
-            imagenAdjunta = data.getData();
-            Toast.makeText(this, "Imagen adjuntada correctamente", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        mapView.onResume();
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        mapView.onPause();
-    }
-
-    private void requestPermissionsIfNecessary(String[] permissions) {
-        for (String permission : permissions) {
-            if (ContextCompat.checkSelfPermission(this, permission)
-                    != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this, permissions, REQUEST_PERMISSIONS_REQUEST_CODE);
-                break;
-            }
-        }
-    }
 }
+

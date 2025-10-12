@@ -46,5 +46,31 @@
         <!-- Pantalla de alertas -->
         <activity android:name=".AlertasActivity" />
 
+        <!-- Pantalla de eventos -->
+        <activity android:name=".EventosActivity" />
+
+        <!-- Pantalla de reportes -->
+        <activity android:name=".ReportesActivity" />
+
+        <!-- Pantalla de administrador -->
+        <activity android:name=".AdminActivity" />
+
+        <!-- Pantalla de admin/gestiondevoluntarios -->
+        <activity android:name=".GestionUsuariosActivity" />
+
+        <!-- Pantalla de admin/gestiondeAlertas -->
+        <activity android:name=".GestionAlertasAdminActivity" />
+
+        <!-- Pantalla de admin/gestiondeReportes -->
+        <activity android:name=".GestionReportesAdminActivity" />
+
+        <!-- Pantalla de admin/gestiondeEventos -->
+        <activity android:name=".GestionEventosActivity" />
+
+
+
+        <uses-library android:name="org.apache.http.legacy" android:required="false" />
+
+
     </application>
 </manifest>

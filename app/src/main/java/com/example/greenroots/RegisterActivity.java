@@ -9,8 +9,11 @@ import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.firestore.FirebaseFirestore;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -43,7 +46,9 @@ public class RegisterActivity extends AppCompatActivity {
         radioGobierno = findViewById(R.id.radioGobierno);
         radioAdministrador = findViewById(R.id.radioAdministrador);
 
-        txtGoLogin.setOnClickListener(v -> startActivity(new Intent(RegisterActivity.this, LoginActivity.class)));
+        txtGoLogin.setOnClickListener(v ->
+                startActivity(new Intent(RegisterActivity.this, LoginActivity.class))
+        );
 
         btnRegister.setOnClickListener(v -> {
             if (validarCamposRegistro()) {
@@ -56,7 +61,6 @@ public class RegisterActivity extends AppCompatActivity {
                 // Validación de correo según rol
                 if (radioVoluntario.isChecked()) {
                     tipo = "Voluntario";
-                    // Solo se permiten correos @gmail.com o @hotmail.com
                     if (!correo.matches("^[\\w.-]+@(gmail\\.com|hotmail\\.com)$")) {
                         edtEmailRegister.setError("Solo se permiten correos @gmail.com o @hotmail.com para Voluntarios");
                         edtEmailRegister.requestFocus();
@@ -100,7 +104,15 @@ public class RegisterActivity extends AppCompatActivity {
                                         });
 
                             } else {
-                                Toast.makeText(RegisterActivity.this, "Error: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
+                                // Verificar si el correo ya está en uso
+                                if (task.getException() instanceof FirebaseAuthUserCollisionException) {
+                                    edtEmailRegister.setError("El correo ya está en uso. Inicia sesión o usa otro.");
+                                    edtEmailRegister.requestFocus();
+                                } else {
+                                    Toast.makeText(RegisterActivity.this,
+                                            "Error: " + task.getException().getMessage(),
+                                            Toast.LENGTH_SHORT).show();
+                                }
                             }
                         });
             }

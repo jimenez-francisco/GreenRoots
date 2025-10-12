@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Colores básicos -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
@@ -10,4 +11,9 @@
     <color name="azul_oscuro">#1976D2</color>
     <color name="rojo">#F44336</color>
     <color name="azul_claro">#64B5F6</color>
+
+    <!-- Colores para ReportesActivity -->
+    <color name="verde_reportes">#4CAF50</color>
+    <color name="verde_reportes_borde">#388E3C</color>
+    <color name="verde_claro">#A5D6A7</color> <!-- VERDE CLARO PARA EL FONDO DEL EDITTEXT -->
 </resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:background="#FFF3E0"
+    android:layout_marginBottom="8dp">
+
+    <TextView
+        android:id="@+id/tvTituloAlerta"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Título"
+        android:textStyle="bold"
+        android:textColor="#E65100"
+        android:textSize="16sp" />
+
+    <TextView
+        android:id="@+id/tvVoluntario"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Voluntario"
+        android:textColor="#555555"
+        android:layout_marginBottom="4dp"/>
+
+
+    <TextView
+        android:id="@+id/tvDescripcionAlerta"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Descripción"
+        android:textColor="#333333" />
+
+    <TextView
+        android:id="@+id/tvFechaAlerta"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Fecha"
+        android:textColor="#333333"
+        android:layout_marginBottom="8dp" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnEliminarAlerta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Eliminar"
+            android:backgroundTint="#D32F2F"
+            android:textColor="#FFFFFF" />
+    </LinearLayout>
+</LinearLayout>

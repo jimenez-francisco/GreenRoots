@@ -54,15 +54,26 @@ public class LoginActivity extends AppCompatActivity {
                                             if (documentSnapshot.exists()) {
                                                 String rol = documentSnapshot.getString("rol");
                                                 if (rol != null) {
+                                                    Intent intent;
                                                     switch (rol.toLowerCase()) {
                                                         case "voluntario":
-                                                            startActivity(new Intent(LoginActivity.this, VoluntarioActivity.class));
+                                                            intent = new Intent(LoginActivity.this, VoluntarioActivity.class);
+                                                            intent.putExtra("userId", userId);
+                                                            startActivity(intent);
                                                             break;
                                                         case "gobierno":
-                                                            startActivity(new Intent(LoginActivity.this, GobiernoActivity.class));
+                                                            intent = new Intent(LoginActivity.this, GobiernoActivity.class);
+                                                            intent.putExtra("userId", userId);
+                                                            startActivity(intent);
+                                                            break;
+                                                        case "administrador":
+                                                            intent = new Intent(LoginActivity.this, AdminActivity.class);
+                                                            intent.putExtra("userId", userId);
+                                                            startActivity(intent);
                                                             break;
                                                         default:
                                                             Toast.makeText(LoginActivity.this, "Usuario sin rol válido", Toast.LENGTH_SHORT).show();
+                                                            return;
                                                     }
                                                     finish();
                                                 } else {
@@ -77,7 +88,6 @@ public class LoginActivity extends AppCompatActivity {
                                         );
 
                             } else {
-                                // Detectar tipo de error
                                 Exception e = task.getException();
                                 String errorMessage = "Contraseña o Correo incorrecto";
 

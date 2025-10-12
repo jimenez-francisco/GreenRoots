@@ -10,57 +10,98 @@
         android:orientation="vertical"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp">
+        android:padding="12dp">
+
+        <!-- ENCABEZADO: Bienvenida + Foto + Cerrar sesión -->
+        <LinearLayout
+            android:id="@+id/headerLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="12dp"
+            android:gravity="center_vertical"
+            android:background="#D0E8FF">
+
+            <ImageView
+                android:id="@+id/imgPerfil"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:src="@android:drawable/ic_menu_camera"
+                android:scaleType="centerCrop"
+                android:contentDescription="Agregar foto de perfil"
+                android:background="@drawable/circle_background"
+                android:layout_marginEnd="10dp"/>
+
+            <TextView
+                android:id="@+id/txtBienvenida"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:text="Bienvenido"
+                android:textColor="@android:color/black"
+                android:textSize="14sp"
+                android:gravity="center_vertical"
+                android:layout_weight="1"/>
+
+            <Button
+                android:id="@+id/btnCerrarSesion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Cerrar"
+                android:textSize="12sp"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#1976D2"/>
+        </LinearLayout>
 
         <!-- HERO / Título principal -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Construyamos un Futuro Verde Juntos"
-            android:textSize="24sp"
+            android:textSize="22sp"
             android:textStyle="bold"
             android:textColor="#2d5f4f"
             android:gravity="center"
-            android:paddingBottom="12dp"/>
+            android:paddingTop="12dp"
+            android:paddingBottom="10dp"/>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Green Roots es una comunidad comprometida con la reforestación y la consciencia ambiental. Únete a nosotros para hacer la diferencia."
-            android:textSize="16sp"
+            android:textSize="15sp"
             android:textColor="#3b3b3b"
             android:gravity="center"
-            android:paddingBottom="16dp"/>
+            android:paddingBottom="14dp"/>
 
         <!-- Información dentro de Card -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="6dp"
+            android:layout_marginBottom="14dp"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="5dp"
             android:backgroundTint="#FFFFFF">
 
             <LinearLayout
                 android:orientation="vertical"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="16dp">
+                android:padding="12dp">
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="La Importancia de Nuestros Bosques"
-                    android:textSize="20sp"
+                    android:textSize="18sp"
                     android:textStyle="bold"
                     android:textColor="#2d5f4f"
-                    android:paddingBottom="12dp"/>
+                    android:paddingBottom="10dp"/>
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="• Absorbe CO2 y produce oxígeno\n• Previene la erosión del suelo\n• Conserva la biodiversidad\n• Regula el ciclo del agua\n• Mejora la calidad del aire\n• Crea empleos sostenibles"
-                    android:textSize="16sp"
+                    android:textSize="15sp"
                     android:textColor="#3b3b3b"/>
             </LinearLayout>
         </androidx.cardview.widget.CardView>
@@ -69,31 +110,31 @@
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="6dp"
+            android:layout_marginBottom="14dp"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="5dp"
             android:backgroundTint="#FFEBEB">
 
             <LinearLayout
                 android:orientation="vertical"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="16dp">
+                android:padding="12dp">
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Consecuencias de la Deforestación"
-                    android:textSize="20sp"
+                    android:textSize="18sp"
                     android:textStyle="bold"
                     android:textColor="#B71C1C"
-                    android:paddingBottom="12dp"/>
+                    android:paddingBottom="10dp"/>
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="• Aumento de gases de efecto invernadero\n• Pérdida de especies animales\n• Desertificación y erosión\n• Alteración del clima local\n• Reducción de recursos hídricos\n• Impacto en comunidades locales"
-                    android:textSize="16sp"
+                    android:textSize="15sp"
                     android:textColor="#3b3b3b"/>
             </LinearLayout>
         </androidx.cardview.widget.CardView>
@@ -104,29 +145,24 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingBottom="8dp">
-
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:src="@drawable/ic_verde" />
+            android:paddingBottom="6dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text=" Áreas verdes disponibles para plantar"
                 android:textColor="#2d5f4f"
-                android:textSize="16sp"
-                android:layout_marginStart="8dp"/>
+                android:textSize="15sp"
+                android:layout_marginStart="6dp"/>
         </LinearLayout>
 
-        <!-- Mini mapa para el voluntario usando OSMDroid -->
+        <!-- Mini mapa -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
-            android:layout_height="200dp"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="6dp"
+            android:layout_height="180dp"
+            android:layout_marginBottom="14dp"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="5dp"
             android:backgroundTint="#FFFFFF">
 
             <org.osmdroid.views.MapView
@@ -135,61 +171,76 @@
                 android:layout_height="match_parent"/>
         </androidx.cardview.widget.CardView>
 
-
-        <!-- NUEVO: Próximos eventos - solo mensaje -->
+        <!-- Próximos eventos -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="6dp"
+            android:layout_marginBottom="14dp"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="5dp"
             android:backgroundTint="#E8F5E9">
 
             <LinearLayout
                 android:orientation="vertical"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="16dp">
+                android:padding="12dp">
 
-                <TextView
+                <!-- Contenedor dinámico de Próximos Eventos -->
+                <LinearLayout
+                    android:id="@+id/layoutEventos"
+                    android:orientation="vertical"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="📢 Próximos Eventos"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="#2d5f4f"
-                    android:paddingBottom="4dp"/>
+                    android:padding="12dp">
+                </LinearLayout>
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Plantar árboles cerca de escuelas próximamente"
-                    android:textSize="16sp"
-                    android:textColor="#3b3b3b"/>
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
-        <!-- Formulario completo dentro de Card usando Material Design -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="6dp"
+            android:layout_marginBottom="14dp"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="5dp"
+            android:backgroundTint="#E8F5E9">
+
+
+        </androidx.cardview.widget.CardView>
+
+        <!-- Formulario completo sin "Días disponibles" y con padding optimizado -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="5dp"
             android:backgroundTint="#FFFFFF">
 
             <LinearLayout
                 android:orientation="vertical"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="16dp">
+                android:padding="12dp">
 
-                <!-- Campos de texto -->
+                <TextView
+                    android:id="@+id/txtTituloFormulario"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Formulario: Plantar árboles cerca de escuelas"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="#2d5f4f"
+                    android:gravity="center"
+                    android:paddingBottom="10dp"/>
+
+                <!-- Campos de texto y CheckBoxes -->
                 <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Nombre completo"
-                    android:layout_marginTop="8dp">
+                    android:layout_marginTop="6dp">
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/edtNombre"
                         android:layout_width="match_parent"
@@ -201,7 +252,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Correo electrónico"
-                    android:layout_marginTop="10dp">
+                    android:layout_marginTop="6dp">
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/edtEmail"
                         android:layout_width="match_parent"
@@ -213,7 +264,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Teléfono"
-                    android:layout_marginTop="10dp">
+                    android:layout_marginTop="6dp">
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/edtTelefono"
                         android:layout_width="match_parent"
@@ -225,7 +276,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Edad"
-                    android:layout_marginTop="10dp">
+                    android:layout_marginTop="6dp">
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/edtEdad"
                         android:layout_width="match_parent"
@@ -237,7 +288,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Disponibilidad (Fecha y hora)"
-                    android:layout_marginTop="10dp">
+                    android:layout_marginTop="6dp">
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/edtDisponibilidad"
                         android:layout_width="match_parent"
@@ -251,7 +302,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Experiencia previa"
-                    android:layout_marginTop="10dp">
+                    android:layout_marginTop="6dp">
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/edtExperiencia"
                         android:layout_width="match_parent"
@@ -259,13 +310,12 @@
                         android:inputType="text"/>
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <!-- Preferencias de actividad -->
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Preferencias de actividad"
-                    android:textSize="16sp"
-                    android:paddingTop="8dp"/>
+                    android:textSize="15sp"
+                    android:paddingTop="6dp"/>
 
                 <LinearLayout
                     android:id="@+id/layoutPreferencias"
@@ -293,59 +343,39 @@
                         android:text="Educación ambiental"/>
                 </LinearLayout>
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Días disponibles"
-                    android:layout_marginTop="10dp">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/edtDias"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="text"/>
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <!-- Adjuntar Foto -->
-                <Button
-                    android:id="@+id/btnAdjuntarFoto"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Adjuntar Foto"
-                    android:layout_marginTop="10dp"
-                    android:backgroundTint="#2d5f4f"
-                    android:textColor="#FFFFFF"/>
-
-                <!-- Términos y botón enviar -->
                 <CheckBox
                     android:id="@+id/chkTerminos"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Acepto los términos y condiciones"
-                    android:layout_marginTop="12dp"/>
+                    android:layout_marginTop="10dp"/>
 
                 <Button
                     android:id="@+id/btnUnirme"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Unirme al Voluntariado"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="12dp"
                     android:textColor="#FFFFFF"
                     android:backgroundTint="#2d5f4f"
-                    android:padding="14dp"
-                    android:letterSpacing="0.05"/>
-
-                <!-- Botón Crear Alerta -->
-                <Button
-                    android:id="@+id/btnCrearAlerta"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Crear Nueva Alerta"
-                    android:layout_marginTop="12dp"
-                    android:backgroundTint="#B71C1C"
-                    android:textColor="#FFFFFF"
-                    android:padding="14dp"
+                    android:padding="12dp"
                     android:letterSpacing="0.05"/>
             </LinearLayout>
         </androidx.cardview.widget.CardView>
+
+        <!-- Botón Crear Nueva Alerta como link discreto -->
+        <Button
+            android:id="@+id/btnCrearAlerta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Crear Nueva Alerta"
+            android:textColor="#2d5f4f"
+            android:textSize="12sp"
+            android:background="@android:color/transparent"
+            android:padding="0dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="20dp"/>
+
     </LinearLayout>
 </ScrollView>

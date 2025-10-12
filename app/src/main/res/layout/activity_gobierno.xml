@@ -42,6 +42,7 @@
             android:weightSum="2"
             android:layout_marginBottom="16dp">
 
+            <!-- Tarjeta verde Voluntarios -->
             <TextView
                 android:id="@+id/tvVoluntariosInfo"
                 android:layout_width="0dp"
@@ -57,17 +58,29 @@
                 android:backgroundTint="@color/verde"
                 android:layout_marginBottom="8dp"/>
 
-            <TextView
-                android:id="@+id/tvEventosInfo"
+            <!-- TARJETA VERDE DE EVENTOS -->
+            <LinearLayout
+                android:id="@+id/layoutEventos"
                 android:layout_width="0dp"
                 android:layout_height="100dp"
                 android:layout_weight="1"
-                android:background="@color/azul"
-                android:text="Eventos Próximos: 3"
-                android:textColor="@android:color/white"
+                android:orientation="vertical"
+                android:background="@color/verde"
+                android:padding="8dp"
                 android:gravity="center"
-                android:textSize="16sp"
-                android:padding="8dp"/>
+                android:clickable="true"
+                android:focusable="true"
+                android:layout_marginBottom="8dp">
+
+                <TextView
+                    android:id="@+id/tvEventosTitulo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Eventos Próximos: 3"
+                    android:textColor="@android:color/white"
+                    android:textSize="16sp"
+                    android:gravity="center"/>
+            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
@@ -82,7 +95,7 @@
                 android:layout_width="0dp"
                 android:layout_height="100dp"
                 android:layout_weight="1"
-                android:background="@color/rojo"
+                android:background="@color/verde"
                 android:text="Alertas: 2"
                 android:textColor="@android:color/white"
                 android:gravity="center"
@@ -141,46 +154,12 @@
                 android:textColor="@android:color/white"/>
         </LinearLayout>
 
-        <!-- Botones de acción -->
-        <Button
-            android:id="@+id/btnReportes"
+        <org.osmdroid.views.MapView
+            android:id="@+id/mapViewSensores"
             android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:text="📊 Reportes y Estadísticas"
-            android:textSize="18sp"
-            android:backgroundTint="@color/verde"
-            android:textColor="@android:color/white"
-            android:layout_marginBottom="12dp"/>
+            android:layout_height="300dp"
+            android:layout_marginTop="16dp"/>
 
-        <Button
-            android:id="@+id/btnEventos"
-            android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:text="🗓️ Gestión de Eventos"
-            android:textSize="18sp"
-            android:backgroundTint="@color/azul"
-            android:textColor="@android:color/white"
-            android:layout_marginBottom="12dp"/>
-
-        <Button
-            android:id="@+id/btnVoluntarios"
-            android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:text="👥 Gestión de Voluntarios"
-            android:textSize="18sp"
-            android:backgroundTint="@color/verde_oscuro"
-            android:textColor="@android:color/white"
-            android:layout_marginBottom="12dp"/>
-
-        <Button
-            android:id="@+id/btnAlertas"
-            android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:text="📢 Alertas y Comunicación"
-            android:textSize="18sp"
-            android:backgroundTint="@color/azul_oscuro"
-            android:textColor="@android:color/white"
-            android:layout_marginBottom="12dp"/>
 
         <!-- Cerrar sesión -->
         <Button
